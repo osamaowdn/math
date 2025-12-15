@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مراجعة الرياضيات المتقطعة | MATH150 Review</title>
+    
+    <style>
+        /* إعدادات التصميم الأساسية */
+        :root {
+            --primary-color: #4F46E5;
+            --secondary-color: #EC4899;
+            --bg-color: #F3F4F6;
+            --card-bg: #FFFFFF;
+            --text-main: #1F2937;
+            --formula-bg: #EEF2FF;
+            --formula-text: #3730A3;
+            --answer-bg: #111827;
+            --answer-text: #D1D5DB;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 4rem;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        header h1 { font-size: 2rem; margin-bottom: 0.5rem; font-weight: 800; }
+        header p { opacity: 0.9; font-size: 1.1rem; }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+
+        .card:hover { transform: translateY(-3px); }
+
+        .card-body { padding: 1.5rem; flex-grow: 1; }
+
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .badge {
+            background-color: #F3F4F6;
+            color: var(--primary-color);
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .q-number {
+            font-size: 0.85rem;
+            color: #6B7280;
+            font-weight: 600;
+            background: #e5e7eb;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--text-main);
+            direction: ltr; /* الأسئلة بالإنجليزية */
+            text-align: left;
+        }
+
+        .formula-box {
+            background-color: var(--formula-bg);
+            border-right: 4px solid var(--primary-color);
+            padding: 0.75rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .formula-label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            text-align: right; /* التسمية بالعربي */
+        }
+
+        .toggle-btn {
+            width: 100%;
+            padding: 1rem;
+            background-color: #f9fafb;
+            border: none;
+            border-top: 1px solid #E5E7EB;
+            color: var(--primary-color);
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: background 0.3s;
+        }
+
+        .toggle-btn:hover { background-color: #f3f4f6; }
+
+        .answer-panel {
+            background-color: var(--answer-bg);
+            color: var(--answer-text);
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+            direction: ltr; /* الإجابات تحتوي معادلات */
+            text-align: left;
+        }
+
+        .answer-content {
+            padding: 1.5rem;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.95rem;
+        }
+        
+        /* تنسيق خاص للشرح العربي داخل الإجابة */
+        .ar-expl {
+            direction: rtl;
+            text-align: right;
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #9CA3AF;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 0.9rem;
+        }
+
+        .answer-panel.open { max-height: 500px; }
+        
+        footer {
+            margin-top: 3rem;
+            text-align: center;
+            color: #6B7280;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>مراجعة MATH150 النهائية 📝</h1>
+        <p>جميع أسئلة الاختبار النصفي والنهائي (30 سؤال)</p>
+    </header>
+
+    <div class="container">
+        <div id="quiz-grid" class="cards-grid"></div>
+    </div>
+
+    <footer>
+        <p>هاذي مراجعه لا تعتمد عليه</p>
+    </footer>
+
+    <script>
+        // قاعدة بيانات الأسئلة - تم نسخها بدقة من ملف MATH150_Final.pdf
+        const questionsData = [
+            {
+                id: 1,
+                category: "Functions",
+                question: "If f: Z → Z be a bijective function defined by f(x) = 3x - 2. Then the inverse of f is given by?",
+                formula: "y = f(x) ⇒ x = f⁻¹(y)",
+                answer: "<span class='ar-expl'>نستبدل f(x) بـ y ونحل المعادلة بالنسبة لـ x:</span>y = 3x - 2<br>y + 2 = 3x<br>x = (y + 2) / 3<br><strong>f⁻¹(y) = (y + 2) / 3</strong>"
+            },
+            {
+                id: 2,
+                category: "Number Systems",
+                question: "The decimal expansion of (101011)₂ is?",
+                formula: "Decimal = Σ (bit × 2ⁿ)",
+                answer: "<span class='ar-expl'>نحول من ثنائي لعشري بجمع قوى العدد 2:</span>1×2⁰ + 1×2¹ + 0×2² + 1×2³ + 0×2⁴ + 1×2⁵<br>= 1 + 2 + 0 + 8 + 0 + 32<br>= <strong>43</strong>"
+            },
+            {
+                id: 3,
+                category: "Graph Theory",
+                question: "If the sum of in-degrees of vertices in a directed graph are 16, then the number of edges in that graph are?",
+                formula: "|E| = Σ deg⁻(v)",
+                answer: "<span class='ar-expl'>في الرسم الموجه، عدد الحواف يساوي مجموع الدرجات الداخلية:</span>Sum of in-degrees = 16<br><strong>Number of edges = 16</strong>"
+            },
+            {
+                id: 4,
+                category: "Logic",
+                question: "If p denotes 'I am in the gym' and q denotes 'It is sandstorm outside', then p → q denotes?",
+                formula: "p → q (If p then q)",
+                answer: "<span class='ar-expl'>الترجمة الحرفية للعبارة الشرطية:</span><strong>If I am in the gym, then it is sandstorm outside.</strong>"
+            },
+            {
+                id: 5,
+                category: "Relations",
+                question: "Which of the following represented relation by matrix is a reflexive relation?",
+                formula: "Reflexive: Main diagonal must be all 1s",
+                answer: "<span class='ar-expl'>العلاقة الانعكاسية (Reflexive) لازم يكون قطر المصفوفة كله 1:</span>Matrix:<br>[1 0 1]<br>[0 1 0]<br>[0 1 1]<br><strong>Correct (Diagonal is 1,1,1)</strong>"
+            },
+            {
+                id: 6,
+                category: "Counting",
+                question: "Let S = {A,B,C,D,E,F}. How many permutations of the elements of S contain the string DEF?",
+                formula: "Treat 'DEF' as 1 block",
+                answer: "<span class='ar-expl'>نعتبر DEF كعنصر واحد، وباقي العناصر A, B, C. المجموع 4 عناصر:</span>Items: {A, B, C, (DEF)}<br>Count = 4 elements<br><strong>Permutations = 4!</strong>"
+            },
+            {
+                id: 7,
+                category: "Relations",
+                question: "How many relations are there on a set A with 2 elements?",
+                formula: "Number of relations = 2^(n²)",
+                answer: "<span class='ar-expl'>عدد العلاقات هو 2 أس (عدد العناصر تربيع):</span>n = 2<br>Relations = 2^(2²)<br>= 2⁴<br><strong>= 16</strong>"
+            },
+            {
+                id: 8,
+                category: "Trees",
+                question: "The number of vertices in a full 4-ary tree with 6 internal vertices are?",
+                formula: "n = m × i + 1",
+                answer: "<span class='ar-expl'>عدد الرؤوس الكلي في شجرة m-ary:</span>m = 4, i = 6<br>n = 4(6) + 1<br>= 24 + 1<br><strong>= 25</strong>"
+            },
+            {
+                id: 9,
+                category: "Boolean Algebra",
+                question: "The dual of the Boolean expression (a . 1) . (0 + a') = 0 is?",
+                formula: "Dual: Swap ( . ↔ + ) and ( 0 ↔ 1 )",
+                answer: "<span class='ar-expl'>نبدل الضرب بجمع، والواحد بصفر (والعكس):</span>Original: (a . 1) . (0 + a') = 0<br>Dual:<br><strong>(a + 0) + (1 . a') = 1</strong>"
+            },
+            {
+                id: 10,
+                category: "Sets",
+                question: "The roster form of the set defined as {X | X is odd integer less than or equal 15} is?",
+                formula: "List elements explicitly",
+                answer: "<span class='ar-expl'>نسرد الأعداد الفردية الموجبة حتى 15:</span><strong>{1, 3, 5, 7, 9, 11, 13, 15}</strong>"
+            },
+            {
+                id: 11,
+                category: "Counting",
+                question: "The number of ways by which 3 students can be selected from a pool of 10 students of a class are?",
+                formula: "Combination C(n,r)",
+                answer: "<span class='ar-expl'>اختيار بدون ترتيب (توافيق):</span>C(10, 3) = 10! / (3! 7!)<br>= (10×9×8) / (3×2×1)<br>= 720 / 6<br><strong>= 120</strong>"
+            },
+            {
+                id: 12,
+                category: "Trees",
+                question: "If there are 5 internal vertices in a full 5-ary tree, then number of leaves in this tree are?",
+                formula: "L = (m - 1)i + 1",
+                answer: "<span class='ar-expl'>قانون عدد الأوراق:</span>m = 5, i = 5<br>Leaves = (5 - 1)(5) + 1<br>= 4(5) + 1<br><strong>= 21</strong>"
+            },
+            {
+                id: 13,
+                category: "Trees",
+                question: "If there are 13 vertices in a full m-ary tree with 4 internal vertices, then the value of m is?",
+                formula: "n = m × i + 1",
+                answer: "<span class='ar-expl'>نعوض في قانون الرؤوس لإيجاد m:</span>13 = m(4) + 1<br>12 = 4m<br><strong>m = 3</strong>"
+            },
+            {
+                id: 14,
+                category: "Recurrence",
+                question: "Which of the following recurrence relation is not homogeneous?",
+                formula: "Homogeneous has no constant term added",
+                answer: "<span class='ar-expl'>العلاقة غير المتجانسة هي التي تحتوي على حد ثابت (مثل +1):</span><strong>c. aₙ = 2aₙ₋₃ + 3aₙ₋₂ + 1</strong><br>(Because of the '+1')"
+            },
+            {
+                id: 15,
+                category: "Counting",
+                question: "Suppose a college has 2 different history courses, 3 different literature courses, and 2 different sociology courses. The number of ways a student can choose just one of the courses are?",
+                formula: "Sum Rule: n1 + n2 + n3",
+                answer: "<span class='ar-expl'>قاعدة الجمع (لأنه سيختار واحداً فقط):</span>Ways = 2 + 3 + 2<br><strong>= 7</strong>"
+            },
+            {
+                id: 16,
+                category: "Number Theory",
+                question: "Which one of the following is NOT correct?",
+                formula: "Check GCD calculation",
+                answer: "<span class='ar-expl'>الخيار الخاطئ هو حساب القاسم المشترك:</span>Given: gcd(214, 116) = 4<br>Check: 214=2×107, 116=4×29<br>GCD is actually 2.<br><strong>So 'gcd(214, 116) = 4' is the incorrect statement.</strong>"
+            },
+            {
+                id: 17,
+                category: "Recurrence",
+                question: "The characteristic roots of the recurrence relation aₙ = 3aₙ₋₁ - 2aₙ₋₂ are?",
+                formula: "r² - 3r + 2 = 0",
+                answer: "<span class='ar-expl'>نحل المعادلة المميزة:</span>r² - 3r + 2 = 0<br>(r - 1)(r - 2) = 0<br><strong>Roots: r₁ = 1, r₂ = 2</strong>"
+            },
+            {
+                id: 18,
+                category: "Induction",
+                question: "If P(n) is true ∀ n ≥ 1... the principle of mathematical induction can be expressed correctly by?",
+                formula: "Basis Step ∧ Inductive Step → Conclusion",
+                answer: "<span class='ar-expl'>الصيغة المنطقية للاستقراء الرياضي:</span><strong>(P(1) ∧ ∀k(P(k) → P(k+1))) → ∀n P(n)</strong>"
+            },
+            {
+                id: 19,
+                category: "Algorithms",
+                question: "The function f(x) = 2x³ is?",
+                formula: "Big-O Notation",
+                answer: "<span class='ar-expl'>درجة التعقيد تأخذ أكبر أس:</span><strong>O(x³)</strong>"
+            },
+            {
+                id: 20,
+                category: "Graph Theory",
+                question: "The number of cycles in the following undirected graph (Triangle shape) is?",
+                formula: "Visual Inspection",
+                answer: "<span class='ar-expl'>الرسم يظهر مثلثاً (رؤوس B, C..)، وهذا يعتبر دورة واحدة:</span><strong>1 Cycle</strong>"
+            },
+            {
+                id: 21,
+                category: "Trees (T/F)",
+                question: "A tree with 40 vertices has 39 edges.",
+                formula: "|E| = |V| - 1",
+                answer: "<span class='ar-expl'>قانون الأشجار: الحواف = الرؤوس - 1.</span>40 - 1 = 39.<br><strong>True</strong>"
+            },
+            {
+                id: 22,
+                category: "Sets (T/F)",
+                question: "If A={3,5,7,8,9} and B={2,4,6,7,10}, then sets A and B are disjoint.",
+                formula: "Disjoint if A ∩ B = ∅",
+                answer: "<span class='ar-expl'>المجموعتان غير منفصلتين لوجود العنصر 7 مشترك بينهما.</span>Common element: 7<br><strong>False</strong>"
+            },
+            {
+                id: 23,
+                category: "Logic (T/F)",
+                question: "If T(a,b,c): 2a+b=c², then the truth value of T(1,2,2) is false.",
+                formula: "Substitute values",
+                answer: "<span class='ar-expl'>نعوض بالقيم: 2(1)+2 = 4. و c²=2²=4. إذن العبارة صحيحة T(1,2,2) is True.</span>The question claims it is False.<br><strong>So the statement is False.</strong>"
+            },
+            {
+                id: 24,
+                category: "Algebra (T/F)",
+                question: "The coefficient of x³y³ in the expansion of (3x - 4y)⁶ is C(6,3).3³.4³",
+                formula: "Binomial Theorem",
+                answer: "<span class='ar-expl'>العبارة تتجاهل الإشارة السالبة لـ (-4y).</span>Should be: C(6,3) (3x)³ (-4y)³<br>Result has negative sign.<br><strong>False</strong>"
+            },
+            {
+                id: 25,
+                category: "Number Theory (T/F)",
+                question: "The integers 'a' and 'b' are relatively prime, if their g.c.d. is 1.",
+                formula: "Definition of Relative Prime",
+                answer: "<span class='ar-expl'>تعريف الأعداد الأولية نسبياً هو أن القاسم المشترك الأكبر لها 1.</span><strong>True</strong>"
+            },
+            {
+                id: 26,
+                category: "Logic (T/F)",
+                question: "The negation of p ∧ q is ¬p ∨ ¬q.",
+                formula: "De Morgan's Law",
+                answer: "<span class='ar-expl'>قانون دي مورغان: نفي (و) هو (أو) مع نفي الأطراف.</span><strong>True</strong>"
+            },
+            {
+                id: 27,
+                category: "Recurrence (T/F)",
+                question: "Suppose f is defined by f(0)=2, f(n+1)=2f(n)-3, then f(1)=1.",
+                formula: "Calculate f(1)",
+                answer: "<span class='ar-expl'>نعوض بـ n=0 لإيجاد f(1):</span>f(1) = 2f(0) - 3<br>= 2(2) - 3 = 4 - 3 = 1<br><strong>True</strong>"
+            },
+            {
+                id: 28,
+                category: "Graph Theory (T/F)",
+                question: "In an undirected graph, we can have the sum of degrees of all vertices to be 15.",
+                formula: "Handshaking Theorem: Σdeg = 2|E|",
+                answer: "<span class='ar-expl'>مجموع الدرجات يجب أن يكون عدداً زوجياً دائماً (ضعف الحواف). 15 عدد فردي.</span><strong>False</strong>"
+            },
+            {
+                id: 29,
+                category: "Relations (T/F)",
+                question: "If A={1,2,3,4}, then the relation R on A given by {(1, 2), (1, 3), (1, 4), (4, 2)} is transitive.",
+                formula: "Transitivity Check",
+                answer: "<span class='ar-expl'>نتحقق: (1,4) موجودة و (4,2) موجودة -> هل (1,2) موجودة؟ نعم.</span><strong>True</strong>"
+            },
+            {
+                id: 30,
+                category: "Recurrence (T/F)",
+                question: "The degree of recurrence relation aₙ = 2aₙ₋₁ + 3aₙ₋₃ + 4aₙ₋₂ is 3.",
+                formula: "Degree = k in aₙ₋ₖ",
+                answer: "<span class='ar-expl'>درجة العلاقة هي أكبر تراجع للخلف، وهنا تصل لـ n-3.</span><strong>True</strong>"
+            }
+        ];
+
+        // منطق بناء الصفحة
+        const grid = document.getElementById('quiz-grid');
+
+        function renderQuestions() {
+            grid.innerHTML = questionsData.map(item => `
+                <div class="card">
+                    <div class="card-body">
+                        <div class="header-row">
+                            <span class="badge">${item.category}</span>
+                            <span class="q-number">Question ${item.id}</span>
+                        </div>
+                        <div class="question-text">${item.question}</div>
+                        
+                        <div class="formula-box">
+                            <span class="formula-label">القاعدة / Hint:</span>
+                            <div style="font-family: 'Times New Roman'; font-style: italic;">${item.formula}</div>
+                        </div>
+                    </div>
+                    
+                    <button class="toggle-btn" onclick="toggleAnswer(this)">
+                        <span>عرض الإجابة</span>
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                    </button>
+                    
+                    <div class="answer-panel">
+                        <div class="answer-content">
+                            ${item.answer}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleAnswer(btn) {
+            const panel = btn.nextElementSibling;
+            const isOpen = panel.classList.contains('open');
+            const icon = btn.querySelector('svg');
+            
+            // إغلاق جميع الإجابات الأخرى (اختياري)
+            /* document.querySelectorAll('.answer-panel.open').forEach(p => {
+                if(p !== panel) p.classList.remove('open');
+            }); 
+            */
+
+            panel.classList.toggle('open');
+            btn.style.backgroundColor = isOpen ? '#f9fafb' : '#eff6ff';
+            icon.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+        }
+
+        renderQuestions();
+
+    </script>
+</body>
+</html>
